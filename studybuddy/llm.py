@@ -1,0 +1,14 @@
+
+import os
+from dotenv import load_dotenv
+from langchain_groq import ChatGroq
+
+def get_llm():
+    load_dotenv()
+
+    llm = ChatGroq(
+    model="openai/gpt-oss-120b",
+    temperature=1
+)
+
+    return llm
