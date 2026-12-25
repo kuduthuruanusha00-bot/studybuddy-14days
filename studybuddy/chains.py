@@ -71,3 +71,46 @@ if __name__ == "__main__":
         print("Revision Points:")
         print(result)
         print("-----------------------------")
+
+
+from studybuddy.schemas import FlashcardSet, QuizQuestion
+
+
+
+def make_flashcards(topic):
+    card_maker = get_llm().with_structured_output(FlashcardSet)
+
+    result = card_maker.invoke(
+        f"Create exactly 5 beginner-friendly flashcards about {topic}."
+    )
+
+    if len(result.cards) != 5:
+        raise ValueError("Expected exactly 5 flashcards")
+
+    return result
+
+
+def make_quiz(topic):
+    quiz_maker = get_llm().with_structured_output(
+        QuizQuestion
+    )
+
+    questions = []
+
+    for i in range(3):
+        result = quiz_maker.invoke(
+            f"Create one beginner-friendly multiple-choice question "
+            f"about {topic}. Include exactly 4 options. "
+            f"Set correct_index to the zero-based index (0 to 3) "
+            f"of the correct answer."
+        )
+
+        if len(result.options) != 4:
+            raise ValueError("Expected exactly 4 options")
+
+        if not 0 <= result.correct_index <= 3:
+            raise ValueError("Invalid correct answer index")
+
+        questions.append(result)
+
+    return questions
