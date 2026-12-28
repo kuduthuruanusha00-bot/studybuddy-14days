@@ -114,3 +114,56 @@ def make_quiz(topic):
         questions.append(result)
 
     return questions
+
+
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from studybuddy.llm import get_llm
+
+# Get the LLM
+llm = get_llm()
+
+# Summary prompt
+summary_prompt = ChatPromptTemplate.from_template(
+    "You are StudyBuddy, an AI study assistant. "
+    "Summarise the following content for a beginner "
+    "in 5 clear bullet points:\n\n{text}"
+)
+
+# Summary chain
+summarise_chain = summary_prompt | llm | StrOutputParser()
+
+
+# Stuff summarisation
+def stuff_summarise(documents):
+    text = "\n\n".join(doc.page_content for doc in documents)
+    return summarise_chain.invoke({"text": text[:8000]})
+
+
+# Map-Reduce summarisation
+def map_reduce_summarise(documents):
+
+    # Map: Summarise each document separately
+    page_summaries = summarise_chain.batch([
+        {"text": doc.page_content}
+        for doc in documents
+    ])
+
+    # Reduce: Summarise all individual summaries
+    combined_text = "\n\n".join(page_summaries)
+
+    return summarise_chain.invoke({"text": combined_text})
+
+
+if __name__ == "__main__":
+    print("\n===== STUDYBUDDY SUMMARISATION =====")
+    
+    from studybuddy.loaders import load_all
+
+    docs = load_all()
+
+    print("\n--- STUFF SUMMARY ---")
+    print(stuff_summarise(docs))
+
+    print("\n--- MAP-REDUCE SUMMARY ---")
+    print(map_reduce_summarise(docs))

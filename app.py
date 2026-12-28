@@ -2,7 +2,13 @@
 import streamlit as st
 
 from studybuddy.chat import chat
-from studybuddy.chains import study_chain, make_flashcards
+from studybuddy.chains import (
+    study_chain,
+    make_flashcards,
+    stuff_summarise,
+    map_reduce_summarise
+)
+from studybuddy.loaders import load_all
 
 # Page settings
 st.set_page_config(
@@ -26,7 +32,7 @@ st.sidebar.title("StudyBuddy Menu")
 
 mode = st.sidebar.radio(
     "Choose a mode:",
-    ["Chat", "Explain", "Flashcards"]
+    ["Chat", "Explain", "Flashcards", "Summarise my notes"]
 )
 
 # CHAT MODE
@@ -102,3 +108,43 @@ elif mode == "Flashcards":
 
         else:
             st.warning("Please enter a topic first.")
+
+
+
+# SUMMARISE MY NOTES MODE
+elif mode == "Summarise my notes":
+
+    st.subheader("📚 Summarise My Notes")
+
+    st.write("Load your PDF and text documents and get AI summaries.")
+
+    if st.button("Summarise my notes"):
+
+        with st.spinner("Loading your documents..."):
+            st.session_state.documents = load_all("data")
+
+    if "documents" in st.session_state and st.session_state.documents:
+
+        documents = st.session_state.documents
+
+        st.success(f"Loaded {len(documents)} documents!")
+
+        summary_type = st.radio(
+            "Choose summarisation method:",
+            ["Stuff", "Map-Reduce"]
+        )
+
+        if st.button("Generate Summary"):
+
+            with st.spinner("StudyBuddy is summarising..."):
+
+                if summary_type == "Stuff":
+                    result = stuff_summarise(documents)
+                else:
+                    result = map_reduce_summarise(documents)
+
+            st.subheader("✨ Your Summary")
+            st.write(result)
+
+    elif "documents" in st.session_state:
+        st.warning("No documents found in the data folder.")

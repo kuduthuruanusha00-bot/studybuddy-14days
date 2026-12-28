@@ -1,0 +1,15 @@
+# Generative Artificial Intelligence
+
+Generative Artificial Intelligence is a type of AI that creates new content such as text, images, audio and code.
+
+It uses machine learning models trained on large datasets to understand patterns and generate meaningful outputs.
+
+Large Language Models (LLMs) are a type of generative AI that can understand and generate human language.
+
+Examples include ChatGPT, Gemini and Llama.
+
+Applications of Generative AI include education, healthcare, content creation, programming and customer support.
+
+Benefits include faster learning, improved productivity and automation of repetitive tasks.
+
+Challenges include incorrect information, bias, privacy concerns and high computational costs.
