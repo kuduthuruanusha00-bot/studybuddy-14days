@@ -1,14 +1,18 @@
 
+
 import streamlit as st
 
 from studybuddy.chat import chat
+
 from studybuddy.chains import (
     study_chain,
     make_flashcards,
     stuff_summarise,
     map_reduce_summarise
 )
+
 from studybuddy.loaders import load_all
+from studybuddy.rag import rag_chain, get_sources
 
 # Page settings
 st.set_page_config(
@@ -32,7 +36,13 @@ st.sidebar.title("StudyBuddy Menu")
 
 mode = st.sidebar.radio(
     "Choose a mode:",
-    ["Chat", "Explain", "Flashcards", "Summarise my notes"]
+   [
+    "Chat",
+    "Explain",
+    "Flashcards",
+    "Summarise my notes",
+    "Ask my notes"
+]
 )
 
 # CHAT MODE
@@ -148,3 +158,43 @@ elif mode == "Summarise my notes":
 
     elif "documents" in st.session_state:
         st.warning("No documents found in the data folder.")
+
+
+# ASK MY NOTES MODE
+elif mode == "Ask my notes":
+
+    st.subheader("📖 Ask My Notes")
+
+    st.write(
+        "Ask questions about your uploaded PDF and text documents."
+    )
+
+    question = st.text_input(
+        "Enter your question:",
+        placeholder="What is artificial intelligence?"
+    )
+
+    if st.button("Get Answer"):
+
+        if question:
+
+            with st.spinner("Searching your notes..."):
+
+                answer = rag_chain.invoke(question)
+                sources = get_sources(question)
+
+            st.subheader("✨ StudyBuddy's Answer")
+
+            st.write(answer)
+
+            with st.expander("📚 View Sources"):
+
+                if sources:
+                    for source in sources:
+                        st.write(f"**File:** {source['file']}")
+                        st.write(f"**Page:** {source['page']}")
+                else:
+                    st.write("No sources found.")
+
+        else:
+            st.warning("Please enter a question.")
