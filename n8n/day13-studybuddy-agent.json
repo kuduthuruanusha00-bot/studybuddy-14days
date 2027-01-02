@@ -1,0 +1,175 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c383c64b-0ac7-48ba-89e2-b49b7223d1f1",
+      "name": "When chat message received",
+      "webhookId": "c4abad32-9ff0-4d47-8442-efaecbbc3867"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are StudyBuddy, a friendly AI study assistant for beginners.\n\nRules:\n1. Use Wikipedia once for background facts, historical information, dates and people.\n2. Use Calculator for all arithmetic calculations.\n3. After receiving a tool result, use it to prepare your final answer. Do not call the same tool repeatedly.\n4. Keep explanations clear, beginner-friendly and under 150 words.\n5. End every explanation with one short check-your-understanding question."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1692f5c1-0901-4985-9d40-99c778af7629",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "=openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "73b12f00-7214-4f73-bcd2-0a954d1e2514",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "esYEAPjUqzbnumLx",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "656009d8-88f3-4eed-bda5-07483f27f668",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        480,
+        304
+      ],
+      "id": "e81d307f-4560-461c-ae8d-33050a9c97bf",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search Wikipedia for factual information, people, historical events and dates. Use the search query provided by the AI Agent.",
+        "url": "https://en.wikipedia.org/w/rest.php/v1/search/page",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', ``, 'string') }}"
+            },
+            {
+              "name": "limit ",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        384,
+        208
+      ],
+      "id": "eb1e3390-a834-493b-a32c-10209184a9ff",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5a1bf88e-178d-4e10-8d2b-ae9490af8fb9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9bc59da7589514dd91bf8e4da6e1dadc59e0bbc8f079add847a32f8630121359"
+  },
+  "nodeGroups": [],
+  "id": "gFJ4bGDOLn6g92VL",
+  "tags": []
+}
